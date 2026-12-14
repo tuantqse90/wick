@@ -1,0 +1,225 @@
+<!doctype html>
+<meta charset="utf-8">
+<!-- The stage of the demo video: emulator recordings play on the glass of a phone that moves through the frame.
+     render.mjs loads this page, hands it the cut (window.SPEC) and asks for one frame at a time. Nothing here runs
+     on a clock, so every frame is the same on every run. -->
+<style>
+@font-face{font-family:Figtree;src:url(../android/app/src/main/res/font/figtree_medium.ttf);font-weight:500}
+@font-face{font-family:Figtree;src:url(../android/app/src/main/res/font/figtree_semibold.ttf);font-weight:600}
+@font-face{font-family:Figtree;src:url(../android/app/src/main/res/font/figtree_bold.ttf);font-weight:700}
+*{box-sizing:border-box;margin:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#07070D;font-family:Figtree,sans-serif;color:#F3F3F7}
+#bg,#light,#grid,#glows,#world,#type{position:absolute;inset:0}
+#light{background:radial-gradient(900px 620px at 100% 100%,rgba(46,204,106,.07),transparent 70%)}
+#grid{inset:-60px;background-image:radial-gradient(rgba(255,255,255,.10) 1.1px,transparent 1.6px);background-size:46px 46px}
+.glow{position:absolute;left:0;top:0;width:1500px;height:1500px;margin:-750px 0 0 -750px;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(84,104,255,.36),rgba(84,104,255,.13) 48%,rgba(84,104,255,0) 100%)}
+#world{perspective:2600px;perspective-origin:50% 46%}
+
+/* The phone: a dark metal slab with flat sides, an even bezel and a camera hole at the top of the glass. */
+.phone{position:absolute;left:0;top:0;width:426px;height:924px;margin:-462px 0 0 -213px;transform-style:preserve-3d}
+.slab,.face,.cast{position:absolute;inset:0;border-radius:62px}
+.cast{inset:10px -6px -50px -6px;background:rgba(0,0,0,.62);filter:blur(46px);transform:translateZ(-90px)}
+.face{background:linear-gradient(135deg,#aab2bf 0%,#4a505a 18%,#1d2025 50%,#3a3f48 82%,#8f97a4 100%);transform:translateZ(.5px);box-shadow:0 0 0 1px rgba(255,255,255,.10)}
+.glass{position:absolute;inset:3.5px;border-radius:59px;background:#020203;overflow:hidden}
+.screen{position:absolute;left:10px;top:10px;width:400px;height:898px;border-radius:50px;overflow:hidden;background:#07070D}
+.screen img{display:block;width:400px;height:898px}
+.cam{position:absolute;left:50%;top:21px;width:13px;height:13px;margin-left:-6.5px;border-radius:50%;
+  background:radial-gradient(circle at 36% 34%,#34405c 0,#0a0c12 46%,#000 100%);box-shadow:0 0 0 1.5px #000}
+.glare{position:absolute;inset:0;border-radius:59px;
+  background:linear-gradient(112deg,rgba(255,255,255,.13) 0%,rgba(255,255,255,.035) 20%,rgba(255,255,255,0) 38%,rgba(255,255,255,0) 72%,rgba(255,255,255,.05) 100%)}
+.sweep{position:absolute;top:-20%;left:0;width:60%;height:140%;opacity:0;
+  background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.26) 50%,rgba(255,255,255,0))}
+.key{position:absolute;left:423px;width:6px;border-radius:2.5px;background:linear-gradient(180deg,#5b626d,#23262c 30%,#1a1c21 70%,#3b4048)}
+
+#brand{position:absolute;right:72px;top:58px;display:flex;align-items:center;gap:12px;font-size:30px;font-weight:700;letter-spacing:-.02em}
+#title{position:absolute;top:0;height:1000px;display:flex;flex-direction:column;justify-content:center}
+#title .ln{overflow:hidden;padding-bottom:.16em;margin-bottom:-.16em;line-height:1.04;font-weight:700;letter-spacing:-.03em;white-space:nowrap}
+#title .ln span{display:inline-block}
+#pills{display:grid;grid-template-columns:auto auto;justify-content:start;gap:14px;margin-top:48px}
+#pills span{font-size:27px;font-weight:600;padding:14px 26px;border-radius:999px;background:#1A1A25;border:1px solid #2B2B39;white-space:nowrap}
+.label{position:absolute;top:0;left:0;width:400px;margin-left:-200px;text-align:center;font-size:40px;font-weight:700;letter-spacing:-.02em}
+#rail{position:absolute;left:72px;right:72px;top:1034px;height:3px;border-radius:2px;background:rgba(255,255,255,.09)}
+#fill{position:absolute;left:0;top:0;height:3px;border-radius:2px;background:#5468FF}
+#rail i{position:absolute;top:-3px;width:2px;height:9px;background:#07070D}
+#tag{position:absolute;right:72px;top:1048px;font-size:18px;font-weight:500;color:#55556A}
+</style>
+<div id="bg"></div><div id="light"></div><div id="grid"></div><div id="glows"></div><div id="world"></div>
+<div id="type">
+  <div id="brand"><svg width="24" height="40" viewBox="0 0 24 40"><defs><linearGradient id="m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9945FF"/><stop offset=".5" stop-color="#5497D5"/><stop offset="1" stop-color="#19FB9B"/></linearGradient></defs><path d="M12 2v36" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/><rect x="4" y="6" width="16" height="15" rx="4.5" fill="url(#m)"/></svg>Wick</div>
+  <div id="title"><div class="ln"><span id="la"></span></div><div class="ln"><span id="lb"></span></div><div id="pills"></div></div>
+  <div id="labels"></div>
+  <div id="rail"><div id="fill"></div></div>
+  <div id="tag">Recorded on the Android emulator</div>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const ease = (x) => { x = clamp(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const out = (x) => 1 - Math.pow(1 - clamp(x), 3);
+const back = (x) => { x = clamp(x); const c = 1.25; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const mix = (a, b, k) => a + (b - a) * k;
+const KEYS = ['x', 'y', 'ry', 'rx', 'rz', 's'];
+const mixPose = (a, b, k) => Object.fromEntries(KEYS.map((key) => [key, mix(a[key], b[key], k)]));
+
+// Where the phone can stand. L and R leave the other half of the frame to the title; each has a second stance, so the
+// phone moves a little at every cut even when it stays on its side.
+const POSE = {
+  L1: { x: 590, y: 530, ry: 18, rx: 4, rz: 0, s: 0.98 },
+  L2: { x: 536, y: 536, ry: 10, rx: 2, rz: -1.4, s: 0.93 },
+  R1: { x: 1330, y: 530, ry: -18, rx: 4, rz: 0, s: 0.98 },
+  R2: { x: 1384, y: 536, ry: -10, rx: 2, rz: 1.4, s: 0.93 },
+  // Three in a row, for the three countries.
+  T1: { x: 246, y: 548, ry: 16, rx: 3, rz: 0, s: 0.74 },
+  T2: { x: 590, y: 508, ry: 12, rx: 3, rz: 0, s: 0.74 },
+  T3: { x: 934, y: 548, ry: 8, rx: 3, rz: 0, s: 0.74 },
+  // Four across the whole frame, for the opening.
+  F1: { x: 342, y: 482, ry: 11, rx: 3, rz: 0, s: 0.74 },
+  F2: { x: 754, y: 482, ry: 4, rx: 3, rz: 0, s: 0.74 },
+  F3: { x: 1166, y: 482, ry: -4, rx: 3, rz: 0, s: 0.74 },
+  F4: { x: 1578, y: 482, ry: -11, rx: 3, rz: 0, s: 0.74 },
+};
+const below = (p) => ({ ...p, y: 1560, rz: p.rz + 9 });
+const TITLE_X = { L: 936, R: 140, T: 1152 };
+
+// ---- the phones
+const SLABS = ['#8b93a0', '#565c67', '#3f444d', '#393e46', '#353941', '#32363d', '#2f333a', '#2d3037', '#2b2e35', '#2c3037', '#31353c', '#3d424b', '#59606b', '#a3abb8'];
+const phones = {};
+function phone(key) {
+  if (phones[key]) return phones[key];
+  const el = document.createElement('div');
+  el.className = 'phone';
+  el.innerHTML = '<div class="cast"></div>'
+    + SLABS.map((c, i) => `<div class="slab" style="transform:translateZ(${-27 + i * 2}px);background:linear-gradient(180deg,${c},${c} 60%,#1a1c21)"></div>`).reverse().join('')
+    + [-17, -13, -9].map((z) => `<div class="key" style="top:196px;height:112px;transform:translateZ(${z}px)"></div><div class="key" style="top:338px;height:66px;transform:translateZ(${z}px)"></div>`).join('')
+    + '<div class="face"><div class="glass"><div class="screen"><img></div><div class="cam"></div><div class="glare"></div><div class="sweep"></div></div></div>';
+  $('world').appendChild(el);
+  const glow = document.createElement('div'); glow.className = 'glow'; $('glows').appendChild(glow);
+  return (phones[key] = { el, glow, img: el.querySelector('img'), sweep: el.querySelector('.sweep'), glare: el.querySelector('.glare'), src: '' });
+}
+// A slow drift, so a phone that stands still is never frozen. T is the time of the whole film, so it carries over cuts.
+const drift = (T, n) => ({ y: 7 * Math.sin(T * 0.9 + n * 1.7), ry: 2.2 * Math.sin(T * 0.55 + n * 2.3), rx: 1.1 * Math.sin(T * 0.4 + n) });
+
+// ---- the film
+let S = null;
+const frameOf = (segs, t) => {
+  // segs: [clip, from, length or null, rate]. Returns which clip and which of its frames shows at scene time t.
+  let at = 0;
+  for (const [clip, from = 0, len = null, rate = 1] of segs) {
+    const span = len == null ? Infinity : len / rate;
+    if (t < at + span) return { clip, n: Math.min(S.clips[clip] - 1, Math.max(0, Math.round((from + (t - at) * rate) * S.fps))) };
+    at += span;
+  }
+  const [clip] = segs[segs.length - 1];
+  return { clip, n: S.clips[clip] - 1 };
+};
+// The stance a scene asks of the main phone once it has settled, at scene time t.
+function stance(sc, t) {
+  if (sc.kind === 'vision') {
+    const a = ease((t - sc.cue.fan) / 0.9), b = ease((t - sc.cue.back) / 0.9);
+    return mixPose(mixPose(POSE.L1, POSE.F1, a), POSE.L1, b);
+  }
+  return POSE[sc.pose];
+}
+function heroPose(i, t) {
+  const sc = S.scenes[i], now = stance(sc, t);
+  if (i === 0) return now;
+  const prev = S.scenes[i - 1];
+  return mixPose(stance(prev, prev.d), now, ease(t / 0.85));
+}
+
+function draw(i, t) {
+  const sc = S.scenes[i], T = sc.start + t, d = sc.d, show = {}, labels = [];
+  const put = (key, pose, segs, st, opts = {}) => { show[key] = { pose, at: frameOf(segs, st), n: opts.n ?? 0, sweep: opts.sweep ?? -1 }; };
+  const enter = (to, at, leave) => mixPose(mixPose(below(to), to, back((t - at) / 0.8)), below(to), ease((t - leave) / 0.5));
+
+  // A band of light crosses the glass when the picture on it is cut to another take.
+  const cut = sc.joined ? -1 : t / 0.7;
+  // The title waits for the phone to cross the frame when it changes sides.
+  const t0 = i > 0 && S.scenes[i - 1].side !== sc.side ? 0.66 : 0.2;
+  let title = { a: sc.title[0], b: sc.title[1], side: sc.side, k: Math.min(out((t - t0) / 0.7), 1 - ease((t - (d - 0.32)) / 0.3)), dim: true };
+
+  if (sc.kind === 'vision') {
+    const c = sc.cue;
+    const trade = t >= c.back + 0.1;
+    put('hero', heroPose(i, t), trade ? sc.after : sc.hero, trade ? t - c.back - 0.1 : t, { sweep: trade ? (t - c.back - 0.1) / 0.7 : -1 });
+    sc.fan.forEach((f, n) => {
+      if (t > f.at - 0.35 && t < c.back + 0.8) put(f.key, enter(POSE['F' + (n + 2)], f.at - 0.35, c.back - 0.25 + n * 0.06), f.segs, t - (f.at - 0.35), { n: n + 1 });
+    });
+    [{ at: c.fan + 0.4, text: sc.first, x: POSE.F1.x }, ...sc.fan.map((f, n) => ({ at: f.at, text: f.label, x: POSE['F' + (n + 2)].x }))].forEach((l) => {
+      const k = Math.min(out((t - l.at) / 0.45), 1 - ease((t - (c.back - 0.45)) / 0.35));
+      if (k > 0) labels.push({ text: l.text, x: l.x, y: 866, k });
+    });
+    title.k = t < c.fan + 1 ? Math.min(out((t - 0.2) / 0.7), 1 - ease((t - (c.fan - 0.25)) / 0.3)) : Math.min(out((t - c.back - 0.5) / 0.7), 1 - ease((t - (d - 0.32)) / 0.3));
+    title.dim = !trade;
+  } else if (sc.kind === 'poster') {
+    // A still: every phone holds one frame, with a word under it when it has one.
+    sc.phones.forEach((ph, n) => {
+      put(n ? 'p' + n : 'hero', ph.pose, [ph.frame], 0, { n });
+      if (ph.label) labels.push({ text: ph.label, x: ph.pose.x, y: ph.pose.y + 462 * ph.pose.s + 42, k: 1 });
+    });
+    title.k = sc.title[0] ? 1 : 0;
+  } else if (sc.kind === 'trio') {
+    put('hero', heroPose(i, t), sc.hero, t, { sweep: cut });
+    sc.more.forEach((m, n) => {
+      if (t > m.at) put(m.key, enter(POSE['T' + (n + 2)], m.at, d - 0.5 + n * 0.06), m.segs, t - m.at, { n: n + 1 });
+    });
+  } else {
+    put('hero', heroPose(i, t), sc.hero, t, { sweep: cut });
+  }
+
+  // phones
+  const loads = [];
+  for (const key of new Set([...Object.keys(phones), ...Object.keys(show)])) {
+    const p = phone(key), v = show[key];
+    p.el.style.display = p.glow.style.display = v ? '' : 'none';
+    if (!v) continue;
+    const f = drift(T, v.n), q = v.pose;
+    p.el.style.transform = `translate3d(${q.x}px,${q.y + f.y}px,0) rotateY(${q.ry + f.ry}deg) rotateX(${q.rx + f.rx}deg) rotateZ(${q.rz}deg) scale3d(${q.s},${q.s},${q.s})`;
+    p.glow.style.transform = `translate(${q.x}px,${q.y + f.y}px) scale(${0.35 + q.s * 0.7})`;
+    p.glow.style.opacity = clamp((1500 - q.y) / 500);
+    p.glare.style.opacity = 0.75 + (q.ry + f.ry) / 60;
+    const k = clamp(v.sweep);
+    p.sweep.style.opacity = v.sweep > 0 && v.sweep < 1 ? Math.sin(Math.PI * k) : 0;
+    p.sweep.style.transform = `translateX(${mix(-130, 260, ease(k))}%) skewX(-18deg)`;
+    const src = `${S.frames}/${v.at.clip}/${String(v.at.n + 1).padStart(5, '0')}.jpg`;
+    if (src !== p.src) { p.src = src; p.img.src = src; loads.push(p.img.decode()); }
+  }
+
+  // the ground follows the main phone
+  const h = show.hero.pose;
+  $('grid').style.webkitMaskImage = `radial-gradient(860px 640px at ${h.x + 60}px ${h.y + 60}px,#000 0,rgba(0,0,0,.25) 60%,transparent 100%)`;
+  $('grid').style.transform = `translate(${-h.x * 0.012}px,${Math.sin(T * 0.3) * 4}px)`;
+
+  // words
+  const size = Math.max(title.a.length, (title.b ?? '').length) > 9 ? 132 : 164;
+  const el = $('title');
+  el.style.left = TITLE_X[title.side] + 'px';
+  el.style.fontSize = size + 'px';
+  el.style.display = title.k > 0 ? '' : 'none';
+  $('la').textContent = title.a; $('lb').textContent = title.b ?? '';
+  $('lb').parentElement.style.display = title.b ? '' : 'none';
+  $('la').style.transform = `translateY(${(1 - title.k) * 112}%)`;
+  $('lb').style.transform = `translateY(${(1 - clamp(title.k * 1.25 - 0.25)) * 112}%)`;
+  $('lb').style.color = title.dim ? '#9B9BAD' : '#F3F3F7';
+  const pills = sc.pills ?? [];
+  $('pills').style.display = pills.length ? '' : 'none';
+  $('pills').innerHTML = pills.map((p, n) => { const k = out((t - 1.0 - n * 0.18) / 0.5); return `<span style="opacity:${k};transform:translateY(${(1 - k) * 18}px)">${p}</span>`; }).join('');
+  $('labels').innerHTML = labels.map((l) => `<div class="label" style="transform:translate(${l.x}px,${l.y + (1 - l.k) * 22}px);opacity:${l.k}">${l.text}</div>`).join('');
+  $('brand').style.opacity = sc.kind === 'vision' ? 1 - Math.min(ease((t - sc.cue.fan) / 0.5), 1 - ease((t - sc.cue.back) / 0.5)) : 1;
+  $('fill').style.width = (100 * T / S.total) + '%';
+  $('rail').style.display = sc.kind === 'poster' ? 'none' : '';
+  $('tag').style.top = sc.kind === 'poster' ? (sc.h - 40) + 'px' : '';
+  $('title').style.height = sc.kind === 'poster' ? sc.h + 'px' : '';
+  return Promise.all(loads);
+}
+
+window.stage = {
+  async load(spec) {
+    S = spec;
+    $('rail').insertAdjacentHTML('beforeend', S.scenes.slice(1).map((s) => `<i style="left:${100 * s.start / S.total}%"></i>`).join(''));
+    await document.fonts.load('700 100px Figtree'); await document.fonts.load('600 27px Figtree'); await document.fonts.load('500 18px Figtree');
+  },
+  async frame(i, n) { await draw(i, n / S.fps); await new Promise((r) => requestAnimationFrame(r)); },
+};
+</script>

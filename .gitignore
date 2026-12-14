@@ -1,0 +1,12 @@
+.DS_Store
+node_modules/
+.env
+.env.*
+!.env.example
+# Third party sources cloned for testing; see tools/README.md
+tools/mobile-wallet-adapter/
+tools/seed-vault-sdk/
+tools/shots/
+
+# The first round of screen designs, before the app took its present look
+design/

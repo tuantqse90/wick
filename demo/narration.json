@@ -1,0 +1,22 @@
+{
+  "voice": "af_heart",
+  "speed": 1.0,
+  "dir": "voice",
+  "lines": [
+    {"id": "01-vision", "title": "Scan to pay.|Then trade.", "text": "Across Southeast Asia, paying means scanning a QR code. Wick brings that to the Solana Seeker. Scan a VietQR, a PromptPay, a QRIS, or a QR P H code, and pay it in U S D C, from your own wallet. Then use the same app to trade the long tail of Solana, on live Coin Gecko data."},
+    {"id": "p1-pay", "title": "Scan.|Pay.", "text": "Point the camera at the code on the counter. Wick shows who gets paid. Type the bill in local money, and Gaian prices it in U S D C, next to the Coin Gecko market rate, so the cost of paying is in plain sight."},
+    {"id": "p2-sea", "title": "Four|countries", "text": "The same scan reads PromptPay in Thailand, QRIS in Indonesia, and QR P H in the Philippines. Every bill in its own money."},
+    {"id": "p3-signin", "title": "One tap|sign in", "text": "Sign in is one tap. Seeker Connect opens the wallet on the phone, here Solana Mobile's Fake Wallet, to sign a message that the Wick server checks. Nothing is spent."},
+    {"id": "p4-check", "title": "One|check", "text": "A first payment goes through Gaian's identity check, once. This is Gaian's sandbox, so no money moves here. After the check, one slide pays."},
+    {"id": "03-dial", "title": "Then|trade", "text": "The same wallet trades. Home is your cash, the day's movers, and the market cut into four bands, from the majors, down to tokens under one million dollars. Every list is live Coin Gecko data."},
+    {"id": "04-scan", "title": "Scan|first", "text": "Someone shows you a token. Point the camera at its code, and Wick opens it on the Safety tab. Seven signals in plain words. Can more be minted? Who holds it? How much liquidity? How much of today is selling?"},
+    {"id": "05-token", "title": "Live|charts", "text": "Each token has a live chart from its main pool, as a line or as candles. Hold a finger on it to read any point."},
+    {"id": "06-alert", "title": "Price|alerts", "text": "Set a price, and put the phone away. When Coin Gecko says the price is there, the phone tells you, with a Buy button right on the notification."},
+    {"id": "07-pour", "title": "Type.|Quote.", "text": "Buying is a number pad and one live Jupiter quote. Type the dollars, and the route and the price impact are stated plainly under the amount."},
+    {"id": "08-sign", "title": "Slide.|Sign.", "text": "Slide to buy, and Seeker Connect hands the transaction to the wallet to sign and send. On a Seeker, that wallet is Seed Vault, so the key never leaves the secure element. Wick never holds it."},
+    {"id": "09-confirm", "title": "Waits for|Solana", "text": "Wick waits for Solana to confirm before it calls anything bought. This test wallet is empty, and the Fake Wallet only simulates the send, so here the trade stays marked as sent."},
+    {"id": "10-widget", "title": "On the|home screen", "text": "A widget keeps your wallet, and what is moving, on the home screen."},
+    {"id": "11-ask", "title": "Ask the|market", "text": "Ask answers plain questions from the same live data. What is moving? What is new? Does this token look safe?"},
+    {"id": "12-close", "title": "Wick", "text": "Wick. Scan to pay across Southeast Asia, then trade the long tail. Built on the official Solana Mobile template, with Coin Gecko data, Gaian payments, Jupiter routes, and Seeker Connect signing."}
+  ]
+}

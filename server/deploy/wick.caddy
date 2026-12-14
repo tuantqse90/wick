@@ -1,0 +1,5 @@
+# Wick API and public pages: the Bun server in Docker on 127.0.0.1:7733
+wick.example.com {
+	encode gzip
+	reverse_proxy 127.0.0.1:7733
+}

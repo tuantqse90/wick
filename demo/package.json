@@ -1,0 +1,8 @@
+{
+  "name": "wick-demo",
+  "private": true,
+  "type": "module",
+  "description": "Cuts the Wick demo video from emulator recordings and voice lines.",
+  "scripts": { "film": "node render.mjs" },
+  "dependencies": { "playwright-core": "^1.66.0" }
+}

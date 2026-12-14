@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Wick</string>
+    <string name="widget_description">Wallet value and what is moving</string>
+</resources>
